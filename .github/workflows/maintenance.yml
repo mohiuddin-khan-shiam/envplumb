@@ -1,0 +1,74 @@
+name: Weekly Maintenance
+
+on:
+  schedule:
+    - cron: "37 5 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run tests, lint, format check, and type check
+        run: |
+          uv run pytest
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy src
+
+      - name: Guard repository against exposed secrets
+        run: uv run envplumb guard examples/ README.md src/ tests/
+
+      - name: Check local markdown links
+        run: |
+          uv run python - <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          root = Path(".")
+          md_files = sorted(root.glob("*.md"))
+          broken = []
+          link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+          for md in md_files:
+              text = md.read_text(encoding="utf-8")
+              for target in link_re.findall(text):
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  clean = target.split("#", 1)[0]
+                  if clean and not (md.parent / clean).exists():
+                      broken.append(f"{md}: {target}")
+          if broken:
+              print("Broken local links:")
+              for item in broken:
+                  print(f"  - {item}")
+              sys.exit(1)
+          print(f"Checked {len(md_files)} top-level markdown files; all local links exist.")
+          PY
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "## envplumb Weekly Maintenance Summary"
+            echo ""
+            echo "- Workflow status: \`${{ job.status }}\`"
+            echo "- Trigger: \`${{ github.event_name }}\`"
+            echo "- Guard summary:"
+            echo ""
+            uv run envplumb guard examples/ --format markdown
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use envplumb in your research or engineering workflow, please cite it using this metadata."
+title: "envplumb: Declarative .env contract validator, polyglot source-code usage scanner, and secret-exposure guard"
+authors:
+  - family-names: "Shiam"
+    given-names: "S. M. Mohiuddin Khan"
+version: 0.1.0
+date-released: 2026-12-27
+license: MIT
+repository-code: "https://github.com/mohiuddin-khan-shiam/envplumb"
+url: "https://github.com/mohiuddin-khan-shiam/envplumb"
+keywords:
+  - dotenv
+  - environment-variables
+  - schema-validation
+  - secret-scanning
+  - cli

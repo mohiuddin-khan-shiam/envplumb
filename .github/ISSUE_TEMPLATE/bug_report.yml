@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a bug, false positive, false negative, or masking issue in envplumb.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Please use synthetic placeholder values only — never paste real secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        envplumb validate .env.sample -s .env.schema.json
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: envplumb & Python versions
+      placeholder: "envplumb 0.1.0, Python 3.12"
+    validations:
+      required: true
